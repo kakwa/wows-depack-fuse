@@ -17,30 +17,33 @@ endif()
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(FUSE3 REQUIRED fuse3)
 
-# wows-depack (no pkg-config shipped; search standard install paths)
-find_path(WOWS_DEPACK_INCLUDE_DIR
-    NAMES wows-depack.h
-    PATHS /usr/include /usr/local/include
-    DOC "Path to wows-depack.h")
-
-find_library(WOWS_DEPACK_LIBRARY
-    NAMES wows-depack
-    PATHS /usr/lib /usr/local/lib
-    DOC "Path to libwows-depack")
-
-if(NOT WOWS_DEPACK_INCLUDE_DIR)
-    message(FATAL_ERROR
-        "wows-depack.h not found. "
-        "Install wows-depack or set -DWOWS_DEPACK_INCLUDE_DIR=<path>")
+# wows-depack: prefer the bundled subdir so we always get the latest API
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/wows-depack/CMakeLists.txt")
+    message(STATUS "Using bundled wows-depack from wows-depack/")
+    # Suppress wows-depack's own install/test/doc targets from polluting the
+    # top-level build unless explicitly requested.
+    set(BUILD_TESTS   OFF CACHE BOOL "" FORCE)
+    set(BUILD_DOC     OFF CACHE BOOL "" FORCE)
+    add_subdirectory(wows-depack EXCLUDE_FROM_ALL)
+    set(WOWS_DEPACK_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/wows-depack/inc")
+    set(WOWS_DEPACK_LIBRARY wows-depack)
+else()
+    find_path(WOWS_DEPACK_INCLUDE_DIR
+        NAMES wows-depack.h
+        PATHS /usr/include /usr/local/include
+        DOC "Path to wows-depack.h")
+    find_library(WOWS_DEPACK_LIBRARY
+        NAMES wows-depack
+        PATHS /usr/lib /usr/local/lib
+        DOC "Path to libwows-depack")
+    if(NOT WOWS_DEPACK_INCLUDE_DIR OR NOT WOWS_DEPACK_LIBRARY)
+        message(FATAL_ERROR
+            "wows-depack not found. "
+            "Either place the source in wows-depack/ or install the library.")
+    endif()
+    message(STATUS "Found wows-depack headers : ${WOWS_DEPACK_INCLUDE_DIR}")
+    message(STATUS "Found wows-depack library : ${WOWS_DEPACK_LIBRARY}")
 endif()
-if(NOT WOWS_DEPACK_LIBRARY)
-    message(FATAL_ERROR
-        "libwows-depack not found. "
-        "Install wows-depack or set -DWOWS_DEPACK_LIBRARY=<path>")
-endif()
-
-message(STATUS "Found wows-depack headers : ${WOWS_DEPACK_INCLUDE_DIR}")
-message(STATUS "Found wows-depack library : ${WOWS_DEPACK_LIBRARY}")
 
 add_executable(wows-fuse src/wows_fuse.c)
 
