@@ -26,6 +26,6 @@ Help:
 
 Mount
 ```sh
-mkdir ./mnt_ponnt_wows
-./wows-fuse -W /path/to/World\ Of\ Warships ./mnt_ponnt_wows   # WoWs base dir
+mkdir ./mnt_wows
+./wows-fuse -W /path/to/World\ Of\ Warships ./mnt_wows   # WoWs base dir
 ```
