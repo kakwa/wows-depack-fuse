@@ -1,6 +1,6 @@
-# wows-depack-fuse
+# wows-fuse
 
-FUSE filesystem for World of Warships res `.idx`/`.pkg` archives.
+FUSE filesystem to mount and explore World of Warships res `.idx`/`.pkg` packages.
 
 ## Build
 
@@ -26,6 +26,6 @@ Help:
 
 Mount
 ```sh
-mkdir /tmp/wows
-./wows-fuse -W /path/to/World\ Of\ Warships /tmp/wows   # WoWs base dir
+mkdir ./mnt_ponnt_wows
+./wows-fuse -W /path/to/World\ Of\ Warships ./mnt_ponnt_wows   # WoWs base dir
 ```
